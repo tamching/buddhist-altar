@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>靜心佛堂 - 念佛與讀經進度記錄</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif TC for scriptures & Noto Sans TC / Inter for UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            wood: {
+              darkest: '#1A0D09',
+              dark: '#23130E',
+              mid: '#2E1912',
+              light: '#3A2017',
+              border: '#523022',
+            },
+            gold: {
+              muted: '#8A6B32',
+              DEFAULT: '#C9A45C',
+              bright: '#E2C27F',
+              pale: '#F0DCB2',
+            },
+            paper: {
+              DEFAULT: '#F6EFE2',
+              warm: '#EDE3D0',
+              dim: '#DFD2B8',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Subtle dark rosewood / sandalwood background texture */
+    body {
+      background-color: #1A0D09;
+      background-image:
+        radial-gradient(circle at 50% 0%, #3A2017 0%, #23130E 48%, #160A07 100%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 220, 175, 0.015) 0px,
+          rgba(255, 220, 175, 0.015) 1px,
+          transparent 1px,
+          transparent 14px
+        );
+      color: #F6EFE2;
+      font-family: "Noto Sans TC", "Inter", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Custom Scrollbar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Desktop/Tablet blurred surrounding backdrop */
+    .desktop-backdrop {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    /* Vertical scripture text mode */
+    .scripture-vertical {
+      writing-mode: vertical-rl;
+      -webkit-writing-mode: vertical-rl;
+      text-orientation: upright;
+      line-height: 2.1;
+      letter-spacing: 0.08em;
+    }
+
+    .scripture-horizontal {
+      writing-mode: horizontal-tb;
+      line-height: 2.0;
+      letter-spacing: 0.04em;
+    }
+
+    /* Tactile bead ring rotation */
+    #bead-ring-group {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 150px 150px;
+    }
+
+    /* Subtle pulse on tap */
+    @keyframes beadPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(0.975); }
+      100% { transform: scale(1); }
+    }
+    .tap-pulse {
+      animation: beadPulse 0.18s ease-out;
+    }
+
+    /* Highlighted character in reader */
+    .char-token {
+      display: inline-block;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .char-token:hover {
+      background-color: rgba(201, 164, 92, 0.2);
+    }
+    .char-token.active {
+      background-color: rgba(201, 164, 92, 0.45);
+      color: #FFFDF7;
+      box-shadow: 0 0 0 1px #E2C27F;
+    }
+
+    /* Antique card glow */
+    .altar-card {
+      background: linear-gradient(145deg, rgba(46, 25, 18, 0.88), rgba(35, 19, 14, 0.94));
+      border: 1px solid rgba(201, 164, 92, 0.32);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(226, 194, 127, 0.12);
+    }
+
+    .paper-card {
+      background: linear-gradient(160deg, #F8F2E7 0%, #EDE3D0 100%);
+      border: 1px solid rgba(138, 107, 50, 0.35);
+      color: #2E1912;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:p-4 md:p-6">
+
+  <!-- Desktop / Tablet Blurred Background Ambient Frame -->
+  <div class="fixed inset-0 pointer-events-none desktop-backdrop bg-wood-darkest/60 z-0 hidden sm:block"></div>
+
+  <!-- Main Mobile App Container (max-width ~430px centered) -->
+  <div id="app-shell" class="relative z-10 w-full max-w-[430px] h-screen sm:h-[850px] sm:max-h-[92vh] sm:rounded-[34px] sm:border sm:border-gold/30 sm:shadow-[0_24px_80px_rgba(0,0,0,0.85)] bg-wood-dark flex flex-col overflow-hidden">
+
+    <!-- Scrollable Main Content Area -->
+    <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar pb-24">
+
+      <!-- ===================================== -->
+      <!-- TAB 1: 佛堂主頁 (Home Altar)           -->
+      <!-- ===================================== -->
+      <section id="view-altar" class="min-h-full flex flex-col">
+        <!-- Static Altar Image (NO smoke animation, NO text labels) -->
+        <div class="relative w-full bg-[#1D0F0B] border-b border-gold/25 overflow-hidden">
+          <img
+            id="altar-img"
+            src="altar.jpg"
+            alt="佛堂"
+            class="w-full h-auto object-cover max-h-[330px]"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <!-- Graceful fallback if altar.jpg is not placed in the same folder yet -->
+          <div id="altar-fallback" style="display:none;" class="w-full py-16 px-6 bg-gradient-to-b from-[#2E1810] via-[#23130E] to-[#1A0D09] flex-col items-center justify-center text-center">
+            <div class="w-12 h-12 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center text-gold-bright mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" />
+              </svg>
+            </div>
+            <p class="text-sm font-serif text-gold-pale">請將佛堂圖片命名為 <code class="px-1.5 py-0.5 rounded bg-wood-light text-gold-bright">altar.jpg</code></p>
+            <p class="text-[11px] text-paper/55 mt-1">並放置於與此網頁相同的資料夾內</p>
+          </div>
+        </div>
+
+        <!-- Home Summary & Quick Access Cards -->
+        <div class="px-4 pt-5 space-y-4">
+          <!-- 今日修行 Summary Card -->
+          <div class="paper-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 rounded-full bg-gold-muted"></span>
+                <h2 class="text-base font-semibold tracking-wide text-wood-dark">今日修行</h2>
+              </div>
+              <span id="home-date" class="text-xs text-wood-dark/60 font-medium"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-3">
+              <div class="bg-wood-dark/5 rounded-xl p-3 border border-gold-muted/20">
+                <div class="text-[11px] text-wood-dark/65">聖號累計總數</div>
+                <div id="home-total-beads" class="text-2xl font-serif font-bold text-wood-dark mt-0.5">0</div>
+              </div>
+              <div class="bg-wood-dark/5 rounded-xl p-3 border border-gold-muted/20">
+                <div class="text-[11px] text-wood-dark/65">經典累計遍數</div>
+                <div id="home-total-sutras" class="text-2xl font-serif font-bold text-wood-dark mt-0.5">0</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-2 border-t border-gold-muted/20 text-wood-dark/80">
+              <span>當前進度</span>
+              <span id="home-active-sutra" class="font-medium text-wood-light">《心經》 · 第 1 / 1 品</span>
+            </div>
+          </div>
+
+          <!-- Quick Access: 藏書閣 -->
+          <button onclick="switchTab('library')" class="w-full altar-card rounded-2xl p-4 flex items-center justify-between text-left active:scale-[0.985] transition">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-gold/15 border border-gold/40 flex items-center justify-center text-gold-bright">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                </svg>
+              </div>
+              <div>
+                <div class="font-semibold text-paper text-base tracking-wide">藏書閣</div>
+                <div class="text-xs text-paper/60 mt-0.5">記錄品數進度・置頂常用經典</div>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-gold/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <!-- Quick Access: 念珠計數器 -->
+          <button onclick="switchTab('beads')" class="w-full altar-card rounded-2xl p-4 flex items-center justify-between text-left active:scale-[0.985] transition">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-gold/15 border border-gold/40 flex items-center justify-center text-gold-bright">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <circle cx="12" cy="5" r="2" />
+                  <circle cx="17" cy="7" r="2" />
+                  <circle cx="19" cy="12" r="2" />
+                  <circle cx="17" cy="17" r="2" />
+                  <circle cx="12" cy="19" r="2" />
+                  <circle cx="7" cy="17" r="2" />
+                  <circle cx="5" cy="12" r="2" />
+                  <circle cx="7" cy="7" r="2" />
+                </svg>
+              </div>
+              <div>
+                <div class="font-semibold text-paper text-base tracking-wide">念珠計數器</div>
+                <div class="text-xs text-paper/60 mt-0.5">輕觸撥珠・聖號累計・自訂圈數</div>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-gold/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 2: 藏書閣 (Sutra Library)          -->
+      <!-- ===================================== -->
+      <section id="view-library" class="hidden px-4 pt-5 pb-6 space-y-5">
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-xl font-serif font-bold text-gold-bright tracking-widest">藏書閣</h1>
+            <p class="text-[11px] text-paper/55 mt-0.5">點按經典可閱讀經文及即點查字</p>
+          </div>
+          <button onclick="openAddSutraModal()" class="px-3 py-2 rounded-xl bg-gold/20 border border-gold/60 text-gold-bright text-xs font-medium flex items-center gap-1 hover:bg-gold/30 active:scale-95 transition">
+            <span>＋ 新增經典</span>
+          </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-gold/60 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 12a7.5 7.5 0 0012.15 4.65z" />
+          </svg>
+          <input id="sutra-search" type="text" placeholder="搜尋經典名稱..." oninput="renderLibrary()" class="w-full bg-wood-light/80 border border-gold/25 rounded-xl pl-10 pr-4 py-2.5 text-sm text-paper placeholder:text-paper/40 focus:outline-none focus:border-gold/70" />
+        </div>
+
+        <!-- Pinned Sutras (Full-width horizontal cards, max 3) -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-semibold text-gold tracking-wider flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 fill-gold" viewBox="0 0 24 24"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg>
+              置頂經典 <span id="pinned-count-label" class="text-paper/45 font-normal">(0 / 3)</span>
+            </h2>
+          </div>
+          <div id="pinned-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- All Sutras (Compact List) -->
+        <div>
+          <h2 class="text-xs font-semibold text-paper/70 tracking-wider mb-2.5">所有經典</h2>
+          <div id="all-sutras-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 3: 念珠計數 (Prayer Beads Counter) -->
+      <!-- ===================================== -->
+      <section id="view-beads" class="hidden px-4 pt-5 pb-6 flex flex-col items-center">
+        <h1 class="text-xl font-serif font-bold text-gold-bright tracking-widest mb-4">念珠計數</h1>
+
+        <!-- Sacred Name Pill Selector -->
+        <div class="w-full bg-wood-light/90 border border-gold/25 rounded-2xl p-1 grid grid-cols-3 gap-1 mb-4">
+          <button data-deity="shakyamuni" onclick="selectDeity('shakyamuni')" class="deity-pill py-2 px-1 rounded-xl text-xs font-medium transition">釋迦牟尼佛</button>
+          <button data-deity="guanyin" onclick="selectDeity('guanyin')" class="deity-pill py-2 px-1 rounded-xl text-xs font-medium transition">觀世音菩薩</button>
+          <button data-deity="ksitigarbha" onclick="selectDeity('ksitigarbha')" class="deity-pill py-2 px-1 rounded-xl text-xs font-medium transition">地藏王菩薩</button>
+        </div>
+
+        <!-- Full-area Tap-to-Advance Bead Ring -->
+        <div id="bead-tap-area" onclick="incrementBead()" class="relative w-full max-w-[300px] aspect-square flex items-center justify-center cursor-pointer select-none my-1">
+          <svg viewBox="0 0 300 300" class="w-full h-full drop-shadow-[0_12px_28px_rgba(0,0,0,0.6)]">
+            <defs>
+              <radialGradient id="woodBeadGrad" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#A6744E" />
+                <stop offset="55%" stop-color="#6B4226" />
+                <stop offset="100%" stop-color="#381F10" />
+              </radialGradient>
+              <radialGradient id="goldBeadGrad" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#F2DFAF" />
+                <stop offset="60%" stop-color="#C9A45C" />
+                <stop offset="100%" stop-color="#765826" />
+              </radialGradient>
+            </defs>
+            <!-- Subtle cord circle -->
+            <circle cx="150" cy="150" r="118" fill="none" stroke="rgba(201,164,92,0.22)" stroke-width="2" />
+            <!-- Rotating Beads Group (populated by JS) -->
+            <g id="bead-ring-group"></g>
+            <!-- Bottom tassel marker -->
+            <path d="M 145 276 L 155 276 L 158 296 L 142 296 Z" fill="#8A3324" />
+            <circle cx="150" cy="272" r="7" fill="url(#goldBeadGrad)" />
+          </svg>
+
+          <!-- Center Readout Overlay -->
+          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-6">
+            <div id="bead-deity-title" class="text-[11px] text-gold-pale/85 tracking-wider mb-1">南無本師釋迦牟尼佛</div>
+            <div class="flex items-baseline justify-center gap-1">
+              <span id="bead-current-count" class="text-5xl font-serif font-bold text-gold-bright leading-none">0</span>
+              <span class="text-sm text-paper/55">/ <span id="bead-target-display">108</span></span>
+            </div>
+            <div class="mt-2.5 text-xs text-paper/75">已完成 <span id="bead-rounds-count" class="text-gold-bright font-semibold">0</span> 圈</div>
+            <div class="text-[11px] text-paper/50 mt-0.5">總計 <span id="bead-total-count">0</span> 次</div>
+            <div class="mt-2 text-[10px] text-gold/60 tracking-widest">輕觸畫面撥珠</div>
+          </div>
+        </div>
+
+        <!-- Target Selector Pills -->
+        <div class="w-full mt-4">
+          <div class="text-[11px] text-paper/55 text-center mb-2">每圈目標數</div>
+          <div class="flex items-center justify-center gap-2">
+            <button onclick="setBeadTarget(21)" data-target="21" class="target-pill px-4 py-1.5 rounded-full text-xs border transition">21</button>
+            <button onclick="setBeadTarget(49)" data-target="49" class="target-pill px-4 py-1.5 rounded-full text-xs border transition">49</button>
+            <button onclick="setBeadTarget(108)" data-target="108" class="target-pill px-4 py-1.5 rounded-full text-xs border transition">108</button>
+            <button onclick="openCustomTargetModal()" data-target="custom" class="target-pill px-4 py-1.5 rounded-full text-xs border transition">自定</button>
+          </div>
+        </div>
+
+        <!-- Sound / Haptic / Reset Controls -->
+        <div class="w-full grid grid-cols-3 gap-2.5 mt-5">
+          <button id="btn-sound-toggle" onclick="toggleSound()" class="altar-card rounded-xl py-2.5 px-2 text-xs flex flex-col items-center gap-1 transition">
+            <span id="sound-icon" class="text-base">🔊</span>
+            <span id="sound-label" class="text-[11px]">木魚音效: 開</span>
+          </button>
+          <button id="btn-haptic-toggle" onclick="toggleHaptic()" class="altar-card rounded-xl py-2.5 px-2 text-xs flex flex-col items-center gap-1 transition">
+            <span id="haptic-icon" class="text-base">📳</span>
+            <span id="haptic-label" class="text-[11px]">微震動: 開</span>
+          </button>
+          <button onclick="openBeadResetModal()" class="altar-card rounded-xl py-2.5 px-2 text-xs flex flex-col items-center gap-1 text-red-300/90 border-red-400/30 hover:bg-red-900/20 transition">
+            <span class="text-base">↺</span>
+            <span class="text-[11px]">歸零重設</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 4: 我的設定 (Settings & Sync)      -->
+      <!-- ===================================== -->
+      <section id="view-settings" class="hidden px-4 pt-5 pb-6 space-y-4">
+        <h1 class="text-xl font-serif font-bold text-gold-bright tracking-widest mb-2">我的設定</h1>
+
+        <!-- Sync / Guest Mode Card -->
+        <div class="altar-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center text-gold-bright">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-paper">單機模式（免登入）</div>
+                <div class="text-[11px] text-paper/55">資料儲存於此裝置</div>
+              </div>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-900/50 border border-emerald-500/40 text-emerald-300">使用中</span>
+          </div>
+          <p class="text-xs text-paper/70 leading-relaxed">
+            所有經典進度、念珠次數及自訂經典均已自動儲存於本機。如需跨裝置同步，可接駁 Google 帳號雲端儲存。
+          </p>
+          <button onclick="showToast('雲端同步功能將於接駁 Firebase 後啟用，目前所有資料已安全儲存於本機。')" class="w-full py-2.5 rounded-xl bg-paper text-wood-dark font-medium text-xs flex items-center justify-center gap-2 hover:bg-paper-warm active:scale-[0.99] transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.5 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.04 21.2 7.21 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.03 14.04c-.25-.74-.39-1.53-.39-2.34s.14-1.6.39-2.34V6.22H1.03C.37 7.53 0 9.01 0 11.7s.37 4.17 1.03 5.48l4-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.8 1.03 6.22l4 3.14c.98-2.94 3.73-5.13 6.97-5.13z"/>
+            </svg>
+            Google 登入雲端同步（預留）
+          </button>
+        </div>
+
+        <!-- Backup Export / Import -->
+        <div class="altar-card rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-semibold text-gold-bright">資料備份與還原</h2>
+          <p class="text-[11px] text-paper/60">備份檔包含所有經典進度、念珠總數及你自訂的讀音字典。</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="exportBackupJSON()" class="py-2.5 rounded-xl bg-wood-light border border-gold/35 text-xs text-paper hover:border-gold/70 active:scale-95 transition">
+              匯出 JSON 備份
+            </button>
+            <label class="py-2.5 rounded-xl bg-wood-light border border-gold/35 text-xs text-paper text-center cursor-pointer hover:border-gold/70 active:scale-95 transition block">
+              匯入 JSON 還原
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- External Sutra JSON Template Section -->
+        <div class="altar-card rounded-2xl p-4 space-y-2.5">
+          <h2 class="text-sm font-semibold text-gold-bright">完整經文 JSON 架構</h2>
+          <p class="text-[11px] text-paper/65 leading-relaxed">
+            打開經典時，App 會自動嘗試讀取 <code class="text-gold-bright bg-wood-dark px-1 py-0.5 rounded">sutras/{id}.json</code>。如未放置外部檔案，則會自動使用內置示範經文。
+          </p>
+          <button onclick="downloadSutraTemplateJSON()" class="w-full py-2.5 rounded-xl bg-wood-light border border-gold/40 text-xs text-gold-bright hover:border-gold active:scale-[0.99] transition">
+            下載經文 JSON 範本檔
+          </button>
+        </div>
+
+        <!-- In-App Pronunciation Dictionary Manager -->
+        <div class="altar-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-gold-bright">自訂讀音字典（粵／普）</h2>
+            <span id="custom-dict-count" class="text-[10px] text-paper/55">已自訂 0 字</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <input id="set-dict-char" type="text" maxlength="1" placeholder="漢字 (例: 般)" class="bg-wood-dark border border-gold/35 rounded-xl px-3 py-2 text-paper focus:outline-none focus:border-gold-bright" />
+            <input id="set-dict-yue" type="text" placeholder="粵拼 (例: bo1)" class="bg-wood-dark border border-gold/35 rounded-xl px-3 py-2 text-paper focus:outline-none focus:border-gold-bright" />
+            <input id="set-dict-homo" type="text" placeholder="同音字 (例: 波)" class="bg-wood-dark border border-gold/35 rounded-xl px-3 py-2 text-paper focus:outline-none focus:border-gold-bright" />
+            <input id="set-dict-py" type="text" placeholder="普拼 (例: bō)" class="bg-wood-dark border border-gold/35 rounded-xl px-3 py-2 text-paper focus:outline-none focus:border-gold-bright" />
+          </div>
+          <button onclick="saveCustomDictFromSettings()" class="w-full py-2 rounded-xl bg-gold text-wood-dark font-semibold text-xs active:scale-[0.99] transition">
+            儲存 / 更新讀音
+          </button>
+          <div id="custom-dict-list" class="max-h-40 overflow-y-auto no-scrollbar space-y-1.5 pt-1"></div>
+        </div>
+
+        <!-- Reset All Data -->
+        <div class="altar-card rounded-2xl p-4 space-y-2 border-red-500/30">
+          <h2 class="text-sm font-semibold text-red-300">清除所有本機資料</h2>
+          <p class="text-[11px] text-paper/60">此操作會將所有經典進度、念珠總數及自訂經典重設回初始狀態。</p>
+          <button onclick="confirmAction('重設所有資料', '確定要清除全部本機修行紀錄並恢復預設經典嗎？此操作無法復原。', resetAllAppData)" class="w-full py-2.5 rounded-xl bg-red-950/60 border border-red-400/40 text-xs text-red-200 hover:bg-red-900/50 transition">
+            重設全部資料
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================== -->
+    <!-- SUTRA READER OVERLAY VIEW             -->
+    <!-- ===================================== -->
+    <div id="reader-view" class="hidden absolute inset-0 z-30 bg-[#1F100B] flex flex-col">
+      <!-- Top Bar -->
+      <div class="px-3 py-3 border-b border-gold/25 bg-wood-dark/95 flex items-center justify-between gap-2">
+        <button onclick="closeReader()" class="p-2 rounded-lg text-gold-bright hover:bg-wood-light active:scale-95 transition" aria-label="返回">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="flex-1 min-w-0 text-center">
+          <h2 id="reader-title" class="text-sm font-serif font-bold text-gold-bright truncate">心經</h2>
+          <div id="reader-subtitle" class="text-[10px] text-paper/55">第 1 / 1 品 · 已念 0 遍</div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="adjustFontSize(-2)" class="w-7 h-7 rounded-lg bg-wood-light border border-gold/25 text-[11px] text-paper hover:border-gold/60">A-</button>
+          <button onclick="adjustFontSize(2)" class="w-7 h-7 rounded-lg bg-wood-light border border-gold/25 text-[11px] text-paper hover:border-gold/60">A+</button>
+          <button id="btn-layout-toggle" onclick="toggleReaderLayout()" class="px-2 h-7 rounded-lg bg-gold/20 border border-gold/45 text-[10px] text-gold-bright font-medium">直排</button>
+        </div>
+      </div>
+
+      <!-- Interactive Scripture Content Area -->
+      <div id="reader-scroll-container" onclick="hideCharTooltip()" class="relative flex-1 overflow-auto p-5 no-scrollbar">
+        <div id="reader-text-content" class="font-serif text-paper tracking-wider select-none min-h-full"></div>
+      </div>
+
+      <!-- Floating Quick Lookup Button ("查字") -->
+      <button onclick="openLookupOverlay()" class="absolute bottom-20 right-4 w-12 h-12 rounded-full bg-gold text-wood-dark font-serif font-bold text-xs shadow-[0_6px_20px_rgba(0,0,0,0.6)] border-2 border-gold-pale flex flex-col items-center justify-center active:scale-95 transition">
+        <svg class="w-3.5 h-3.5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 12a7.5 7.5 0 0012.15 4.65z" />
+        </svg>
+        <span class="leading-none">查字</span>
+      </button>
+
+      <!-- Bottom Reader Controls -->
+      <div class="px-3 py-3 border-t border-gold/25 bg-wood-dark/95 flex items-center justify-between gap-2">
+        <button onclick="changeReaderChapter(-1)" class="px-3 py-2 rounded-xl bg-wood-light border border-gold/30 text-xs text-paper active:scale-95 transition">上一品</button>
+        <button onclick="incrementCurrentReaderSutra()" class="px-4 py-2 rounded-xl bg-gold/25 border border-gold/60 text-xs font-semibold text-gold-bright active:scale-95 transition">
+          ＋1 遍
+        </button>
+        <button onclick="changeReaderChapter(1)" class="px-3 py-2 rounded-xl bg-wood-light border border-gold/30 text-xs text-paper active:scale-95 transition">下一品</button>
+      </div>
+    </div>
+
+    <!-- Character Tap-to-Lookup Popover Tooltip -->
+    <div id="char-tooltip" class="hidden fixed z-50 bg-[#2A150E]/95 border border-gold/65 rounded-xl px-3 py-2 shadow-[0_10px_30px_rgba(0,0,0,0.75)] backdrop-blur-md min-w-[165px]">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-baseline gap-2">
+            <span id="tt-char" class="text-xl font-serif font-bold text-gold-bright">般</span>
+            <span id="tt-note" class="text-[10px] text-paper/55">佛經常用讀音</span>
+          </div>
+          <div class="mt-1 space-y-0.5 text-xs">
+            <div class="text-paper"><span class="text-gold/80">粵拼：</span><span id="tt-jyutping">bo1 (同音: 波)</span></div>
+            <div class="text-paper"><span class="text-gold/80">普拼：</span><span id="tt-pinyin">bō</span></div>
+          </div>
+        </div>
+        <button onclick="hideCharTooltip()" class="text-paper/45 hover:text-paper text-sm leading-none p-0.5">✕</button>
+      </div>
+    </div>
+
+    <!-- Quick Lookup Overlay Modal (from floating button) -->
+    <div id="lookup-modal" class="hidden absolute inset-0 z-40 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+      <div class="w-full max-w-[380px] altar-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-serif font-bold text-gold-bright">生字讀音速查與編輯（粵／普）</h3>
+          <button onclick="closeLookupOverlay()" class="text-paper/55 hover:text-paper text-sm p-1">✕</button>
+        </div>
+        <input id="lookup-input" type="text" maxlength="1" placeholder="輸入單一漢字（例如：般、若、薩、訶）" oninput="performQuickLookup()" class="w-full bg-wood-dark border border-gold/40 rounded-xl px-3 py-2.5 text-sm text-paper focus:outline-none focus:border-gold-bright" />
+        <div id="lookup-result" class="bg-wood-dark/70 rounded-xl p-3 border border-gold/20 text-xs text-paper/80 min-h-[68px] flex flex-col justify-center">
+          請輸入漢字即時查詢廣東話粵拼與普通話拼音。
+        </div>
+        <!-- Inline Add / Edit Form inside Lookup Modal -->
+        <div class="pt-2 border-t border-gold/20 space-y-2">
+          <div class="text-[11px] text-gold/90 font-medium">手動新增／修改此字讀音：</div>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <input id="modal-dict-yue" type="text" placeholder="粵拼 (bo1)" class="bg-wood-dark border border-gold/30 rounded-lg px-2.5 py-1.5 text-paper focus:outline-none focus:border-gold-bright" />
+            <input id="modal-dict-homo" type="text" placeholder="同音字 (波)" class="bg-wood-dark border border-gold/30 rounded-lg px-2.5 py-1.5 text-paper focus:outline-none focus:border-gold-bright" />
+            <input id="modal-dict-py" type="text" placeholder="普拼 (bō)" class="bg-wood-dark border border-gold/30 rounded-lg px-2.5 py-1.5 text-paper focus:outline-none focus:border-gold-bright" />
+          </div>
+          <button onclick="saveCustomDictFromModal()" class="w-full py-2 rounded-xl bg-gold/90 text-wood-dark font-semibold text-xs active:scale-[0.99] transition">
+            儲存讀音至本機字典
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Custom Sutra Modal -->
+    <div id="add-sutra-modal" class="hidden absolute inset-0 z-40 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[370px] altar-card rounded-2xl p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-serif font-bold text-gold-bright">新增經典</h3>
+          <button onclick="closeAddSutraModal()" class="text-paper/55 hover:text-paper text-sm p-1">✕</button>
+        </div>
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block text-paper/75 mb-1">經典名稱</label>
+            <input id="new-sutra-title" type="text" placeholder="例如：《普賢行願品》" class="w-full bg-wood-dark border border-gold/35 rounded-xl px-3 py-2 text-paper focus:outline-none focus:border-gold-bright" />
+          </div>
+          <div>
+            <label class="block text-paper/75 mb-1">總品數／章節數</label>
+            <input id="new-sutra-chapters" type="number" min="1" max="200" value="1" class="w-full bg-wood-dark border border-gold/35 rounded-xl px-3 py-2 text-paper focus:outline-none focus:border-gold-bright" />
+          </div>
+          <div>
+            <label class="block text-paper/75 mb-1">經文內容（選填，方便即點查字）</label>
+            <textarea id="new-sutra-text" rows="4" placeholder="可貼上經文內容..." class="w-full bg-wood-dark border border-gold/35 rounded-xl px-3 py-2 text-paper focus:outline-none focus:border-gold-bright"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeAddSutraModal()" class="px-4 py-2 rounded-xl bg-wood-light text-xs text-paper/80">取消</button>
+          <button onclick="saveNewSutra()" class="px-4 py-2 rounded-xl bg-gold text-wood-dark font-semibold text-xs">儲存經典</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Target Modal for Prayer Beads -->
+    <div id="custom-target-modal" class="hidden absolute inset-0 z-40 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[320px] altar-card rounded-2xl p-5 space-y-3">
+        <h3 class="text-sm font-serif font-bold text-gold-bright">自定每圈珠數</h3>
+        <input id="custom-target-input" type="number" min="1" max="1000" value="108" class="w-full bg-wood-dark border border-gold/40 rounded-xl px-3 py-2.5 text-sm text-paper focus:outline-none focus:border-gold-bright" />
+        <div class="flex justify-end gap-2">
+          <button onclick="document.getElementById('custom-target-modal').classList.add('hidden')" class="px-3.5 py-2 rounded-xl bg-wood-light text-xs text-paper/80">取消</button>
+          <button onclick="applyCustomTarget()" class="px-3.5 py-2 rounded-xl bg-gold text-wood-dark font-semibold text-xs">確定</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bead Reset Choice Modal -->
+    <div id="bead-reset-modal" class="hidden absolute inset-0 z-40 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[320px] altar-card rounded-2xl p-5 space-y-3">
+        <h3 class="text-sm font-serif font-bold text-gold-bright">歸零重設</h3>
+        <p class="text-xs text-paper/75">請選擇要重設的項目：</p>
+        <div class="space-y-2">
+          <button onclick="resetBeadCircle()" class="w-full py-2.5 rounded-xl bg-wood-light border border-gold/35 text-xs text-paper hover:border-gold/70">僅重設今圈珠數 (歸零)</button>
+          <button onclick="resetBeadDeityTotal()" class="w-full py-2.5 rounded-xl bg-red-950/60 border border-red-400/40 text-xs text-red-200 hover:bg-red-900/50">重設此聖號全部圈數與總數</button>
+          <button onclick="document.getElementById('bead-reset-modal').classList.add('hidden')" class="w-full py-2 rounded-xl text-xs text-paper/60">取消</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generic Confirmation Modal (replaces alert/confirm) -->
+    <div id="confirm-modal" class="hidden absolute inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[320px] altar-card rounded-2xl p-5 space-y-3">
+        <h3 id="confirm-title" class="text-sm font-serif font-bold text-gold-bright">確認</h3>
+        <p id="confirm-message" class="text-xs text-paper/80 leading-relaxed"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-wood-light text-xs text-paper/80">取消</button>
+          <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-red-600/80 text-white font-semibold text-xs">確定</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-6 left-1/2 -translate-x-1/2 z-[60] bg-[#2E1912]/95 border border-gold/60 text-gold-pale text-xs px-4 py-2.5 rounded-full shadow-lg backdrop-blur-md"></div>
+
+    <!-- Bottom Fixed Navigation Bar (4 Tabs) -->
+    <nav class="relative z-20 h-16 bg-[#1C0F0B]/95 border-t border-gold/25 grid grid-cols-4 backdrop-blur-md">
+      <button onclick="switchTab('altar')" data-tab="altar" class="nav-tab flex flex-col items-center justify-center gap-1 text-gold-bright transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l9 6v2H3V9l9-6zm-7 8h14v8H5v-8zm-2 8h18v2H3v-2z" />
+        </svg>
+        <span class="text-[10px] tracking-wide">佛堂主頁</span>
+      </button>
+      <button onclick="switchTab('library')" data-tab="library" class="nav-tab flex flex-col items-center justify-center gap-1 text-paper/50 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        </svg>
+        <span class="text-[10px] tracking-wide">藏書閣</span>
+      </button>
+      <button onclick="switchTab('beads')" data-tab="beads" class="nav-tab flex flex-col items-center justify-center gap-1 text-paper/50 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <circle cx="12" cy="5" r="1.8" /><circle cx="17" cy="7" r="1.8" /><circle cx="19" cy="12" r="1.8" />
+          <circle cx="17" cy="17" r="1.8" /><circle cx="12" cy="19" r="1.8" /><circle cx="7" cy="17" r="1.8" />
+          <circle cx="5" cy="12" r="1.8" /><circle cx="7" cy="7" r="1.8" />
+        </svg>
+        <span class="text-[10px] tracking-wide">念珠計數</span>
+      </button>
+      <button onclick="switchTab('settings')" data-tab="settings" class="nav-tab flex flex-col items-center justify-center gap-1 text-paper/50 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-[10px] tracking-wide">我的設定</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. BUILT-IN BUDDHIST CHARACTER PRONUNCIATION DICTIONARY (粵拼 / 普拼)
+       ===================================================================== */
+    const CHAR_DICT = {
+      '般': { jyut: 'bo1 (同音: 波)', pinyin: 'bō', note: '般若專用' },
+      '若': { jyut: 'je5 (同音: 惹)', pinyin: 'rě', note: '般若專用' },
+      '波': { jyut: 'bo1 (同音: 波)', pinyin: 'bō' },
+      '羅': { jyut: 'lo4 (同音: 籮)', pinyin: 'luó' },
+      '蜜': { jyut: 'mat6 (同音: 密)', pinyin: 'mì' },
+      '多': { jyut: 'do1 (同音: 多)', pinyin: 'duō' },
+      '薩': { jyut: 'saat3 (同音: 殺)', pinyin: 'sà' },
+      '陀': { jyut: 'to4 (同音: 駝)', pinyin: 'tuó' },
+      '摩': { jyut: 'mo1 (同音: 摸)', pinyin: 'mó' },
+      '訶': { jyut: 'ho1 (同音: 呵)', pinyin: 'hē' },
+      '諦': { jyut: 'dai3 (同音: 帝)', pinyin: 'dì' },
+      '提': { jyut: 'tai4 (同音: 題)', pinyin: 'tí' },
+      '伽': { jyut: 'ke4 (同音: 茄)', pinyin: 'qié' },
+      '羯': { jyut: 'kit3 (同音: 潔)', pinyin: 'jié' },
+      '咒': { jyut: 'zau3 (同音: 晝)', pinyin: 'zhòu' },
+      '懺': { jyut: 'caam3 (同音: 站)', pinyin: 'chàn' },
+      '垢': { jyut: 'gau3 (同音: 救)', pinyin: 'gòu' },
+      '縛': { jyut: 'bok3 (同音: 搏)', pinyin: 'fù' },
+      '剎': { jyut: 'saat3 (同音: 察)', pinyin: 'chà' },
+      '涅': { jyut: 'nip6 (同音: 攝)', pinyin: 'niè' },
+      '槃': { jyut: 'pun4 (同音: 盤)', pinyin: 'pán' },
+      '劫': { jyut: 'gip3 (同音: 急)', pinyin: 'jié' },
+      '瑜': { jyut: 'jyu4 (同音: 愚)', pinyin: 'yú' },
+      '楞': { jyut: 'ling4 (同音: 凌)', pinyin: 'léng' },
+      '嚴': { jyut: 'jim4 (同音: 嫌)', pinyin: 'yán' },
+      '蘊': { jyut: 'wan3 (同音: 搵)', pinyin: 'yùn' },
+      '厄': { jyut: 'aak1 (同音: 握)', pinyin: 'è' },
+      '利': { jyut: 'lei6 (同音: 利)', pinyin: 'lì' },
+      '異': { jyut: 'ji6 (同音: 二)', pinyin: 'yì' },
+      '滅': { jyut: 'mit6 (同音: 蔑)', pinyin: 'miè' },
+      '礙': { jyut: 'ngoi6 (同音: 外)', pinyin: 'ài' },
+      '怖': { jyut: 'bou3 (同音: 布)', pinyin: 'bù' },
+      '顛': { jyut: 'din1 (同音: 癲)', pinyin: 'diān' },
+      '倒': { jyut: 'dou2 (同音: 島)', pinyin: 'dǎo' },
+      '究': { jyut: 'gau3 (同音: 救)', pinyin: 'jiū' },
+      '竟': { jyut: 'ging2 (同音: 境)', pinyin: 'jìng' },
+      '藐': { jyut: 'miu5 (同音: 秒)', pinyin: 'miǎo' },
+      '菩': { jyut: 'pou4 (同音: 葡)', pinyin: 'pú' },
+      '迦': { jyut: 'gaa1 (同音: 加)', pinyin: 'jiā' },
+      '彌': { jyut: 'mei4 (同音: 眉)', pinyin: 'mí' },
+      '勒': { jyut: 'lak6 (同音: 肋)', pinyin: 'lè' },
+      '藏': { jyut: 'zong6 (同音: 狀)', pinyin: 'zàng', note: '地藏專用' },
+      '殊': { jyut: 'syu4 (同音: 薯)', pinyin: 'shū' },
+      '賢': { jyut: 'jin4 (同音: 延)', pinyin: 'xián' },
+      '觀': { jyut: 'gun1 (同音: 官)', pinyin: 'guān' },
+      '音': { jyut: 'jam1 (同音: 陰)', pinyin: 'yīn' },
+      '世': { jyut: 'sai3 (同音: 勢)', pinyin: 'shì' },
+      '尊': { jyut: 'zyun1 (同音: 專)', pinyin: 'zūn' },
+      '釋': { jyut: 'sik1 (同音: 識)', pinyin: 'shì' },
+      '牟': { jyut: 'mau4 (同音: 謀)', pinyin: 'móu' },
+      '尼': { jyut: 'nei4 (同音: 尼)', pinyin: 'ní' },
+      '龍': { jyut: 'lung4 (同音: 龍)', pinyin: 'lóng' },
+      '唵': { jyut: 'am2 (同音: 暗)', pinyin: 'ǎn' },
+      '嘛': { jyut: 'maa4 (同音: 麻)', pinyin: 'ma' },
+      '呢': { jyut: 'nei4 (同音: 尼)', pinyin: 'ní' },
+      '叭': { jyut: 'baa1 (同音: 巴)', pinyin: 'bā' },
+      '吽': { jyut: 'hung4 (同音: 鴻)', pinyin: 'hōng' },
+      '舍': { jyut: 'se3 (同音: 瀉)', pinyin: 'shè', note: '舍利子專用' },
+      '度': { jyut: 'dou6 (同音: 導)', pinyin: 'dù' },
+      '淨': { jyut: 'zing6 (同音: 靜)', pinyin: 'jìng' },
+      '增': { jyut: 'zang1 (同音: 爭)', pinyin: 'zēng' },
+      '減': { jyut: 'gaam2 (同音: 敢)', pinyin: 'jiǎn' },
+      '罣': { jyut: 'gwaa3 (同音: 掛)', pinyin: 'guà' },
+      '耨': { jyut: 'nau6 (同音: 漏)', pinyin: 'nòu' },
+      '僧': { jyut: 'zang1 (同音: 爭)', pinyin: 'sēng' },
+      '祇': { jyut: 'kei4 (同音: 奇)', pinyin: 'qí' },
+      '娑': { jyut: 'so1 (同音: 梳)', pinyin: 'suō' },
+      '婆': { jyut: 'po4 (同音: 婆)', pinyin: 'pó' },
+      '南': { jyut: 'naa1 (同音: 拿)', pinyin: 'ná', note: '南無專用' },
+      '無': { jyut: 'mo4 (同音: 摸)', pinyin: 'mó', note: '南無專用' }
+    };
+
+    /* =====================================================================
+       2. DEFAULT SUTRAS DATABASE & STATE MANAGEMENT
+       ===================================================================== */
+    const STORAGE_KEY = 'quiet_altar_app_v1';
+
+    const HEART_SUTRA_TEXT =
+      '觀自在菩薩，行深般若波羅蜜多時，照見五蘊皆空，度一切苦厄。\n' +
+      '舍利子，色不異空，空不異色，色即是空，空即是色，受想行識，亦復如是。\n' +
+      '舍利子，是諸法空相，不生不滅，不垢不淨，不增不減。\n' +
+      '是故空中無色，無受想行識，無眼耳鼻舌身意，無色聲香味觸法，無眼界，乃至無意識界。\n' +
+      '無無明，亦無無明盡，乃至無老死，亦無老死盡。無苦集滅道，無智亦無得。以無所得故。\n' +
+      '菩提薩埵，依般若波羅蜜多故，心無罣礙，無罣礙故，無有恐怖，遠離顛倒夢想，究竟涅槃。\n' +
+      '三世諸佛，依般若波羅蜜多故，得阿耨多羅三藐三菩提。\n' +
+      '故知般若波羅蜜多，是大神咒，是大明咒，是無上咒，是無等等咒，能除一切苦，真實不虛。\n' +
+      '故說般若波羅蜜多咒，即說咒曰：\n' +
+      '揭諦揭諦，波羅揭諦，波羅僧揭諦，菩提薩婆訶。';
+
+    const DEFAULT_STATE = {
+      sutras: [
+        {
+          id: 'xinjing',
+          title: '心經',
+          fullTitle: '般若波羅蜜多心經',
+          totalChapters: 1,
+          unit: '品',
+          currentChapter: 1,
+          completions: 0,
+          pinned: true,
+          text: HEART_SUTRA_TEXT
+        },
+        {
+          id: 'pumenpin',
+          title: '普門品',
+          fullTitle: '觀世音菩薩普門品',
+          totalChapters: 1,
+          unit: '品',
+          currentChapter: 1,
+          completions: 0,
+          pinned: true,
+          text: '爾時無盡意菩薩即從座起，偏袒右肩，合掌向佛而作是言：\n世尊！觀世音菩薩以何因緣，名觀世音？\n佛告無盡意菩薩：善男子！若有無量百千萬億眾生受諸苦惱，聞是觀世音菩薩，一心稱名，觀世音菩薩即時觀其音聲，皆得解脫。\n\n（提示：將完整經文檔案 sutras/pumenpin.json 放入同一資料夾後，打開此頁將自動載入全本經文。）'
+        },
+        {
+          id: 'dizang',
+          title: '地藏經',
+          fullTitle: '地藏菩薩本願經',
+          totalChapters: 13,
+          unit: '品',
+          currentChapter: 1,
+          completions: 0,
+          pinned: true,
+          text: '如是我聞。一時，佛在忉利天，為母說法。\n爾時，十方無量世界，不可說不可說一切諸佛，及大菩薩摩訶薩，皆來集會。\n讚歎釋迦牟尼佛，能於五濁惡世，現不可思議大智慧神通之力，調伏剛強眾生，知苦樂法。\n\n（提示：將完整經文檔案 sutras/dizang.json 放入同一資料夾後，打開此頁將自動載入全本十三品經文。）'
+        },
+        {
+          id: 'jingang',
+          title: '金剛經',
+          fullTitle: '金剛般若波羅蜜經',
+          totalChapters: 32,
+          unit: '分',
+          currentChapter: 1,
+          completions: 0,
+          pinned: false,
+          text: '如是我聞。一時佛在舍衛國祇樹給孤獨園，與大比丘眾千二百五十人俱。\n爾時，世尊食時，著衣持鉢，入舍衛大城乞食。於其城中，次第乞已，還至本處。飯食訖，收衣鉢，洗足已，敷座而坐。\n\n（提示：將完整經文檔案 sutras/jingang.json 放入同一資料夾後，打開此頁將自動載入全本三十二分經文。）'
+        },
+        {
+          id: 'medicine',
+          title: '藥師經',
+          fullTitle: '藥師琉璃光如來本願功德經',
+          totalChapters: 3,
+          unit: '卷',
+          currentChapter: 1,
+          completions: 0,
+          pinned: false,
+          text: '如是我聞。一時薄伽梵遊化諸國，至廣嚴城，住樂音樹下，與大苾芻眾八千人俱，菩薩摩訶薩三萬六千。'
+        },
+        {
+          id: 'amituo',
+          title: '佛說阿彌陀經',
+          fullTitle: '佛說阿彌陀經',
+          totalChapters: 1,
+          unit: '品',
+          currentChapter: 1,
+          completions: 0,
+          pinned: false,
+          text: '如是我聞。一時佛在舍衛國，祇樹給孤獨園，與大比丘僧，千二百五十人俱，皆是大阿羅漢，眾所知識：長老舍利弗、摩訶目犍連、摩訶迦葉、摩訶迦旃延、摩訶俱絺羅、離婆多、周利槃陀伽、難陀、阿難陀、羅睺羅、憍梵波提、賓頭盧頗羅墮、迦留陀夷、摩訶劫賓那、薄拘羅、阿㝹樓馱，如是等諸大弟子。並諸菩薩摩訶薩：文殊師利法王子、阿逸多菩薩、乾陀訶提菩薩、常精進菩薩，與如是等諸大菩薩。及釋提桓因等，無量諸天大眾俱。\n爾時佛告長老舍利弗：從是西方，過十萬億佛土，有世界名曰極樂，其土有佛，號阿彌陀，今現在說法。\n舍利弗，彼土何故名為極樂？其國眾生，無有眾苦，但受諸樂，故名極樂。\n又舍利弗。極樂國土，七重欄楯，七重羅網，七重行樹，皆是四寶周匝圍繞，是故彼國名為極樂。\n又舍利弗。極樂國土，有七寶池，八功德水，充滿其中，池底純以金沙布地。四邊階道，金、銀、琉璃、玻璃合成。上有樓閣，亦以金、銀、琉璃、玻璃、硨磲、赤珠、瑪瑙而嚴飾之。池中蓮花大如車輪，青色青光、黃色黃光、赤色赤光、白色白光，微妙香潔。\n舍利弗。極樂國土，成就如是功德莊嚴。\n又舍利弗。彼佛國土，常作天樂。黃金為地。晝夜六時，雨天曼陀羅華。其土眾生，常以清旦，各以衣裓盛眾妙華，供養他方十萬億佛，即以食時，還到本國，飯食經行。\n舍利弗。極樂國土，成就如是功德莊嚴。\n復次舍利弗。彼國常有種種奇妙雜色之鳥：白鶴、孔雀、鸚鵡、舍利、迦陵頻伽、共命之鳥。是諸眾鳥，晝夜六時，出和雅音。其音演暢五根、五力、七菩提分、八聖道分，如是等法。其土眾生，聞是音已，皆悉念佛、念法、念僧。\n舍利弗。汝勿謂此鳥，實是罪報所生，所以者何？彼佛國土，無三惡道。舍利弗。其佛國土，尚無惡道之名，何況有實。是諸眾鳥，皆是阿彌陀佛，欲令法音宣流，變化所作。\n舍利弗。彼佛國土，微風吹動諸寶行樹，及寶羅網，出微妙音，譬如百千種樂，同時俱作。聞是音者，自然皆生念佛、念法、念僧之心。\n舍利弗。其佛國土，成就如是功德莊嚴。\n舍利弗。於汝意雲何？彼佛何故號阿彌陀？舍利弗。彼佛光明無量，照十方國，無所障礙，是故號為阿彌陀。\n又舍利弗。彼佛壽命，及其人民，無量無邊阿僧祇劫，故名阿彌陀。\n舍利弗。阿彌陀佛成佛已來，於今十劫。\n又舍利弗。彼佛有無量無邊聲聞弟子，皆阿羅漢，非是算數之所能知。諸菩薩眾，亦復如是。\n舍利弗。彼佛國土，成就如是功德莊嚴。\n又舍利弗。極樂國土，眾生生者，皆是阿鞞跋致，其中多有一生補處，其數甚多，非是算數所能知之，但可以無量無邊阿僧祇說。\n舍利弗。眾生聞者，應當發願，願生彼國，所以者何？得與如是諸上善人俱會一處。\n舍利弗。不可以少善根福德因緣，得生彼國。舍利弗。若有善男子善女人，聞說阿彌陀佛，執持名號，若一日、若二日，若三日，若四日，若五日，若六日，若七日，一心不亂，其人臨命終時，阿彌陀佛，與諸聖眾，現在其前。是人終時，心不顛倒，即得往生阿彌陀佛極樂國土。\n舍利弗。我見是利，故說此言。若有眾生，聞是說者，應當發願，生彼國土。\n舍利弗。如我今者，讚歎阿彌陀佛，不可思議功德之利。東方亦有阿閦鞞佛、須彌相佛、大須彌佛、須彌光佛、妙音佛，如是等恆河沙數諸佛，各於其國，出廣長舌相，遍覆三千大千世界，說誠實言：汝等眾生，當信是稱讚不可思議功德一切諸佛所護念經。\n舍利弗。南方世界，有日月燈佛、名聞光佛、大焰肩佛、須彌燈佛、無量精進佛，如是等恆河沙數諸佛，各於其國，出廣長舌相，遍覆三千大千世界，說誠實言：汝等眾生，當信是稱讚不可思議功德一切諸佛所護念經。\n舍利弗。西方世界，有無量壽佛、無量相佛、無量幢佛、大光佛、大明佛、寶相佛、淨光佛，如是等恆河沙數諸佛，各於其國，出廣長舌相，遍覆三千大千世界，說誠實言：汝等眾生，當信是稱讚不可思議功德一切諸佛所護念經。\n舍利弗。北方世界，有焰肩佛、最勝音佛、難沮佛、日生佛、網明佛，如是等恆河沙數諸佛，各於其國，出廣長舌相，遍覆三千大千世界，說誠實言：汝等眾生，當信是稱讚不可思議功德一切諸佛所護念經。\n舍利弗。下方世界，有師子佛、名聞佛、名光佛、達摩佛、法幢佛、持法佛，如是等恆河沙數諸佛，各於其國，出廣長舌相，遍覆三千大千世界，說誠實言：汝等眾生，當信是稱讚不可思議功德一切諸佛所護念經。\n舍利弗。上方世界，有梵音佛、宿王佛、香上佛、香光佛、大焰肩佛、雜色寶華嚴身佛、娑羅樹王佛、寶華德佛、見一切義佛、如須彌山佛，如是等恆河沙數諸佛，各於其國，出廣長舌相，遍覆三千大千世界，說誠實言：汝等眾生，當信是稱讚不可思議功德一切諸佛所護念經。\n舍利弗。於汝意雲何？何故名為一切諸佛所護念經？舍利弗。若有善男子、善女人，聞是經受持者，及聞諸佛名者，是諸善男子、善女人，皆為一切諸佛之所護念，皆得不退轉於阿耨多羅三藐三菩提。是故舍利弗，汝等皆當信受我語，及諸佛所說。\n舍利弗。若有人已發願、今發願、當發願，欲生阿彌陀佛國者，是諸人等，皆得不退轉於阿耨多羅三藐三菩提，於彼國土，若已生、若今生、若當生。是故舍利弗，諸善男子、善女人，若有信者，應當發願，生彼國土。\n舍利弗。如我今者，稱讚諸佛不可思議功德，彼諸佛等，亦稱讚我不可思議功德，而作是言：釋迦牟尼佛能為甚難希有之事，能於娑婆國土，五濁惡世，劫濁、見濁、煩惱濁、眾生濁、命濁中，得阿耨多羅三藐三菩提。為諸眾生，說是一切世間難信之法。\n舍利弗。當知我於五濁惡世，行此難事，得阿耨多羅三藐三菩提，為一切世間說此難信之法，是為甚難。\n佛說此經已，舍利弗，及諸比丘，一切世間天、人、阿修羅等，聞佛所說，歡喜信受，作禮而去。'
+        },
+        {
+          id: 'dabei',
+          title: '大悲咒',
+          fullTitle: '千手千眼無礙大悲心陀羅尼',
+          totalChapters: 1,
+          unit: '持誦',
+          currentChapter: 1,
+          completions: 0,
+          pinned: false,
+          text: '南無喝囉怛那哆囉夜耶，南無阿利耶，婆盧羯帝爍鉢囉耶，菩提薩埵婆耶，摩訶薩埵婆耶，摩訶迦盧尼迦耶，唵，薩皤囉罰曳，數怛那怛寫，南無悉吉栗埵伊蒙阿利耶，婆盧吉帝室佛囉愣馱婆，南無那囉謹墀，醯利摩訶皤哆沙咩，薩婆阿他豆輸朋，阿逝孕，薩婆薩哆那摩婆薩哆，那摩婆伽，摩罰特豆，怛姪他。\n唵，阿婆盧醯，盧迦帝，迦羅帝，夷醯唎，摩訶菩提薩埵，薩婆薩婆，摩囉摩囉，摩醯摩醯唎馱孕，俱盧俱盧羯蒙，度盧度盧罰闍耶帝，摩訶罰闍耶帝，陀囉陀囉，地唎尼，室佛囉耶，遮囉遮囉，摩麼罰摩囉，穆帝隸，伊醯伊醯，室那室那，阿囉參佛囉舍利，罰沙罰參，佛囉舍耶，呼嚧呼嚧摩囉，呼嚧呼嚧醯利，娑囉娑囉，悉唎悉唎，蘇嚧蘇嚧，菩提夜菩提夜，菩馱夜菩馱夜，彌帝唎夜，那囉謹墀，地利瑟尼那，波夜摩那，娑婆訶。\n悉陀夜，娑婆訶。摩訶悉陀夜，娑婆訶。悉陀喻藝，室皤囉耶，娑婆訶。那囉謹墀，娑婆訶。摩囉那囉，娑婆訶。悉囉僧阿穆佉耶，娑婆訶。娑婆摩訶阿悉陀夜，娑婆訶。者吉囉阿悉陀夜，娑婆訶。波陀摩羯悉陀夜，娑婆訶。那囉謹墀皤伽囉耶，娑婆訶。摩婆利勝羯囉夜，娑婆訶。\n南無喝囉怛那哆囉夜耶，南無阿利耶，婆盧吉帝，爍皤囉夜，娑婆訶。\n唵，悉殿都，漫多囉，跋陀耶，娑婆訶。'
+        },
+        {
+          id: 'lengyan',
+          title: '楞嚴咒',
+          fullTitle: '大佛頂首楞嚴神咒',
+          totalChapters: 1,
+          unit: '持誦',
+          currentChapter: 1,
+          completions: 0,
+          pinned: false,
+          text: '南無薩怛他蘇伽多耶，阿囉訶帝，三藐三菩陀寫。\n薩怛他佛陀俱胝瑟尼釤，南無薩婆勃陀勃地薩跢鞞弊。'
+        },
+        {
+          id: 'tenmantra',
+          title: '十小咒',
+          fullTitle: '十小咒',
+          totalChapters: 10,
+          unit: '咒',
+          currentChapter: 1,
+          completions: 0,
+          pinned: false,
+          text: '如意寶輪王陀羅尼、消災吉祥神咒、功德寶山神咒、準提神咒、聖無量壽決定光明王陀羅尼、藥師灌頂真言、觀音靈感真言、七佛滅罪真言、往生咒、大吉祥天女咒。'
+        },
+        {
+          id: 'longwang',
+          title: '龍王咒',
+          fullTitle: '龍王咒（常用護法真言）',
+          totalChapters: 1,
+          unit: '持誦',
+          currentChapter: 1,
+          completions: 0,
+          pinned: false,
+          text: '南無三滿多，沒馱喃，瓦日囉，赦曳，娑婆訶。\n\n（另：八大龍王護法神咒）\n南無三滿多沒馱喃，唵，度嚕度嚕地尾薩婆訶。'
+        }
+      ],
+      beads: {
+        activeDeity: 'shakyamuni',
+        soundEnabled: true,
+        hapticEnabled: true,
+        deities: {
+          shakyamuni: { name: '釋迦牟尼佛', fullName: '南無本師釋迦牟尼佛', current: 0, target: 108, rounds: 0, total: 0 },
+          guanyin: { name: '觀世音菩薩', fullName: '南無大慈大悲觀世音菩薩', current: 0, target: 108, rounds: 0, total: 0 },
+          ksitigarbha: { name: '地藏王菩薩', fullName: '南無地藏王菩薩摩訶薩', current: 0, target: 108, rounds: 0, total: 0 }
+        }
+      },
+      reader: {
+        fontSize: 22,
+        layout: 'vertical' // 'vertical' | 'horizontal'
+      },
+      customDict: {},
+      lastActiveSutraId: 'xinjing'
+    };
+
+    let state = loadState();
+    let activeReaderSutraId = null;
+    let activeReaderExternalChapters = null; // Loaded from sutras/{id}.json if available
+    let beadRotationAngle = 0;
+    let confirmCallback = null;
+    let audioCtx = null;
+
+    function getDictEntry(ch) {
+      if (state.customDict && state.customDict[ch]) {
+        const c = state.customDict[ch];
+        return {
+          jyut: c.homo ? `${c.yue} (同音: ${c.homo})` : c.yue,
+          pinyin: c.py,
+          note: '自訂讀音',
+          raw: c
+        };
+      }
+      return CHAR_DICT[ch] || null;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed, customDict: parsed.customDict || {} };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateHomeSummary();
+    }
+
+    /* =====================================================================
+       3. NAVIGATION & UI HELPERS
+       ===================================================================== */
+    function switchTab(tab) {
+      ['altar', 'library', 'beads', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('text-gold-bright', isActive);
+        btn.classList.toggle('text-paper/50', !isActive);
+      });
+      document.getElementById('main-scroll').scrollTop = 0;
+      if (tab === 'library') renderLibrary();
+      if (tab === 'beads') renderBeadsView();
+      if (tab === 'altar') updateHomeSummary();
+      if (tab === 'settings') renderCustomDictList();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function confirmAction(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirmModal();
+    });
+
+    /* =====================================================================
+       4. HOME ALTAR SUMMARY
+       ===================================================================== */
+    function updateHomeSummary() {
+      const d = new Date();
+      document.getElementById('home-date').textContent = `${d.getMonth() + 1}月${d.getDate()}日`;
+
+      const totalBeads = Object.values(state.beads.deities).reduce((sum, x) => sum + (x.total || 0), 0);
+      const totalSutras = state.sutras.reduce((sum, s) => sum + (s.completions || 0), 0);
+
+      document.getElementById('home-total-beads').textContent = totalBeads.toLocaleString();
+      document.getElementById('home-total-sutras').textContent = totalSutras.toLocaleString();
+
+      const activeSutra = state.sutras.find(s => s.id === state.lastActiveSutraId) || state.sutras[0];
+      if (activeSutra) {
+        document.getElementById('home-active-sutra').textContent =
+          `《${activeSutra.title}》 · 第 ${activeSutra.currentChapter} / ${activeSutra.totalChapters} ${activeSutra.unit}`;
+      }
+    }
+
+    /* =====================================================================
+       5. SUTRA LIBRARY (藏書閣)
+       ===================================================================== */
+    function renderLibrary() {
+      const query = (document.getElementById('sutra-search')?.value || '').trim().toLowerCase();
+      const filtered = state.sutras.filter(s =>
+        s.title.toLowerCase().includes(query) || (s.fullTitle || '').toLowerCase().includes(query)
+      );
+
+      const pinned = state.sutras.filter(s => s.pinned);
+      document.getElementById('pinned-count-label').textContent = `(${pinned.length} / 3)`;
+
+      const pinnedEl = document.getElementById('pinned-list');
+      if (pinned.length === 0) {
+        pinnedEl.innerHTML = `<div class="text-xs text-paper/45 bg-wood-light/40 border border-dashed border-gold/25 rounded-xl py-4 text-center">尚未置頂經典（點擊下方圖釘最多置頂 3 本）</div>`;
+      } else {
+        pinnedEl.innerHTML = pinned.map(s => {
+          const pct = Math.min(100, Math.round((s.currentChapter / s.totalChapters) * 100));
+          return `
+            <div class="altar-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div onclick="openReader('${s.id}')" class="flex-1 min-w-0 cursor-pointer">
+                <div class="flex items-center gap-2">
+                  <span class="font-serif font-bold text-paper text-base truncate">《${s.title}》</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-gold/20 text-gold-bright border border-gold/30">已念 ${s.completions} 遍</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1.5 text-[11px] text-paper/65">
+                  <span>第 ${s.currentChapter} / ${s.totalChapters} ${s.unit}</span>
+                  <div class="flex-1 h-1.5 bg-wood-darkest rounded-full overflow-hidden max-w-[110px]">
+                    <div class="h-full bg-gold rounded-full" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="quickIncrementSutra('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-gold/20 border border-gold/45 text-[11px] text-gold-bright active:scale-95">+1</button>
+                <button onclick="togglePin('${s.id}')" title="取消置頂" class="p-1.5 rounded-lg text-gold hover:bg-wood-light">
+                  <svg class="w-4 h-4 fill-gold" viewBox="0 0 24 24"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const allEl = document.getElementById('all-sutras-list');
+      allEl.innerHTML = filtered.map(s => {
+        const pct = Math.min(100, Math.round((s.currentChapter / s.totalChapters) * 100));
+        return `
+          <div class="bg-wood-light/70 border border-gold/20 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+            <div onclick="openReader('${s.id}')" class="flex-1 min-w-0 cursor-pointer">
+              <div class="flex items-center justify-between gap-2 pr-1">
+                <span class="font-serif font-semibold text-paper text-sm truncate">《${s.title}》</span>
+                <span class="text-[10px] text-gold-pale/80 whitespace-nowrap">已念 ${s.completions} 遍</span>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-[10px] text-paper/55 whitespace-nowrap">第 ${s.currentChapter}/${s.totalChapters} ${s.unit}</span>
+                <div class="flex-1 h-1 bg-wood-darkest rounded-full overflow-hidden">
+                  <div class="h-full bg-gold/80 rounded-full" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="quickIncrementSutra('${s.id}')" class="px-2 py-1 rounded-lg bg-gold/15 border border-gold/35 text-[10px] text-gold-bright active:scale-95">+1</button>
+              <button onclick="togglePin('${s.id}')" title="${s.pinned ? '取消置頂' : '置頂'}" class="p-1.5 rounded-lg ${s.pinned ? 'text-gold' : 'text-paper/35 hover:text-gold'}">
+                <svg class="w-3.5 h-3.5 ${s.pinned ? 'fill-gold' : 'fill-current'}" viewBox="0 0 24 24"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg>
+              </button>
+              <button onclick="resetSutraProgress('${s.id}')" title="歸零" class="p-1.5 rounded-lg text-paper/40 hover:text-red-300">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function togglePin(id) {
+      const sutra = state.sutras.find(s => s.id === id);
+      if (!sutra) return;
+      if (!sutra.pinned) {
+        const pinnedCount = state.sutras.filter(s => s.pinned).length;
+        if (pinnedCount >= 3) {
+          showToast('最多只能置頂 3 款經典');
+          return;
+        }
+        sutra.pinned = true;
+      } else {
+        sutra.pinned = false;
+      }
+      saveState();
+      renderLibrary();
+    }
+
+    function quickIncrementSutra(id) {
+      const sutra = state.sutras.find(s => s.id === id);
+      if (!sutra) return;
+      sutra.completions += 1;
+      state.lastActiveSutraId = id;
+      saveState();
+      renderLibrary();
+      showToast(`《${sutra.title}》 +1 遍`);
+    }
+
+    function resetSutraProgress(id) {
+      const sutra = state.sutras.find(s => s.id === id);
+      if (!sutra) return;
+      confirmAction(`重設《${sutra.title}》`, '確定要將此經典的進度與念誦遍數歸零嗎？', () => {
+        sutra.currentChapter = 1;
+        sutra.completions = 0;
+        saveState();
+        renderLibrary();
+        showToast(`已重設《${sutra.title}》`);
+      });
+    }
+
+    function openAddSutraModal() {
+      document.getElementById('new-sutra-title').value = '';
+      document.getElementById('new-sutra-chapters').value = '1';
+      document.getElementById('new-sutra-text').value = '';
+      document.getElementById('add-sutra-modal').classList.remove('hidden');
+    }
+
+    function closeAddSutraModal() {
+      document.getElementById('add-sutra-modal').classList.add('hidden');
+    }
+
+    function saveNewSutra() {
+      const title = document.getElementById('new-sutra-title').value.trim().replace(/[《》]/g, '');
+      const chapters = Math.max(1, parseInt(document.getElementById('new-sutra-chapters').value, 10) || 1);
+      const text = document.getElementById('new-sutra-text').value.trim() || '（尚未輸入經文內容，仍可記錄品數與念誦遍數。）';
+      if (!title) {
+        showToast('請輸入經典名稱');
+        return;
+      }
+      state.sutras.push({
+        id: 'custom_' + Date.now(),
+        title,
+        fullTitle: title,
+        totalChapters: chapters,
+        unit: '品',
+        currentChapter: 1,
+        completions: 0,
+        pinned: false,
+        text
+      });
+      saveState();
+      closeAddSutraModal();
+      renderLibrary();
+      showToast(`已新增《${title}》`);
+    }
+
+    /* =====================================================================
+       6. SUTRA READER & TAP-TO-LOOKUP (粵拼 / 普拼)
+       ===================================================================== */
+    async function openReader(id) {
+      activeReaderSutraId = id;
+      activeReaderExternalChapters = null;
+      state.lastActiveSutraId = id;
+      saveState();
+      document.getElementById('reader-view').classList.remove('hidden');
+      renderReader();
+
+      // Try loading full external JSON chapters from sutras/{id}.json
+      try {
+        const res = await fetch(`sutras/${encodeURIComponent(id)}.json`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.chapters) && data.chapters.length > 0) {
+            activeReaderExternalChapters = data.chapters;
+            const sutra = state.sutras.find(s => s.id === id);
+            if (sutra && sutra.totalChapters < data.chapters.length) {
+              sutra.totalChapters = data.chapters.length;
+              saveState();
+            }
+            renderReader();
+            showToast(`已載入《${sutra ? sutra.title : id}》完整經文`);
+          }
+        }
+      } catch (e) {
+        // Gracefully fall back to built-in sample text
+      }
+    }
+
+    function closeReader() {
+      hideCharTooltip();
+      activeReaderExternalChapters = null;
+      document.getElementById('reader-view').classList.add('hidden');
+      renderLibrary();
+    }
+
+    function renderReader() {
+      const sutra = state.sutras.find(s => s.id === activeReaderSutraId);
+      if (!sutra) return;
+      document.getElementById('reader-title').textContent = sutra.fullTitle || sutra.title;
+
+      let chapterSubtitle = '';
+      let text = sutra.text || '';
+      if (activeReaderExternalChapters && activeReaderExternalChapters[sutra.currentChapter - 1]) {
+        const chObj = activeReaderExternalChapters[sutra.currentChapter - 1];
+        chapterSubtitle = chObj.title ? ` · ${chObj.title}` : '';
+        text = chObj.content || chObj.text || text;
+      }
+
+      document.getElementById('reader-subtitle').textContent =
+        `第 ${sutra.currentChapter} / ${sutra.totalChapters} ${sutra.unit}${chapterSubtitle} · 已念 ${sutra.completions} 遍`;
+
+      const contentEl = document.getElementById('reader-text-content');
+      contentEl.style.fontSize = `${state.reader.fontSize}px`;
+      const isVertical = state.reader.layout === 'vertical';
+      contentEl.className = `font-serif text-paper select-none ${isVertical ? 'scripture-vertical h-full ml-auto pr-2' : 'scripture-horizontal'}`;
+      document.getElementById('btn-layout-toggle').textContent = isVertical ? '直排' : '橫排';
+
+      contentEl.innerHTML = text.split('\n').map(line => {
+        const chars = Array.from(line).map(ch => {
+          if (/[\u4e00-\u9fff]/.test(ch)) {
+            return `<span class="char-token" onclick="event.stopPropagation(); onCharTap(this, '${ch}')">${ch}</span>`;
+          }
+          return `<span>${ch}</span>`;
+        }).join('');
+        return `<p class="${isVertical ? 'ml-4' : 'mb-4'}">${chars}</p>`;
+      }).join('');
+    }
+
+    function adjustFontSize(delta) {
+      state.reader.fontSize = Math.min(34, Math.max(15, state.reader.fontSize + delta));
+      saveState();
+      renderReader();
+    }
+
+    function toggleReaderLayout() {
+      state.reader.layout = state.reader.layout === 'vertical' ? 'horizontal' : 'vertical';
+      saveState();
+      renderReader();
+    }
+
+    function changeReaderChapter(delta) {
+      const sutra = state.sutras.find(s => s.id === activeReaderSutraId);
+      if (!sutra) return;
+      sutra.currentChapter = Math.max(1, Math.min(sutra.totalChapters, sutra.currentChapter + delta));
+      saveState();
+      renderReader();
+    }
+
+    function incrementCurrentReaderSutra() {
+      const sutra = state.sutras.find(s => s.id === activeReaderSutraId);
+      if (!sutra) return;
+      sutra.completions += 1;
+      saveState();
+      renderReader();
+      showToast(`《${sutra.title}》 +1 遍`);
+    }
+
+    function onCharTap(el, ch) {
+      document.querySelectorAll('.char-token.active').forEach(x => x.classList.remove('active'));
+      el.classList.add('active');
+
+      const info = getDictEntry(ch) || { jyut: '暫無內置粵拼', pinyin: '暫無內置普拼', note: '點擊下方「查字」即可手動新增' };
+      document.getElementById('tt-char').textContent = ch;
+      document.getElementById('tt-note').textContent = info.note || '常見讀音';
+      document.getElementById('tt-jyutping').textContent = info.jyut;
+      document.getElementById('tt-pinyin').textContent = info.pinyin;
+
+      const tooltip = document.getElementById('char-tooltip');
+      tooltip.classList.remove('hidden');
+
+      const rect = el.getBoundingClientRect();
+      let top = rect.bottom + 8;
+      let left = rect.left - 40;
+      if (top + 100 > window.innerHeight) top = rect.top - 96;
+      if (left < 12) left = 12;
+      if (left + 190 > window.innerWidth) left = window.innerWidth - 202;
+
+      tooltip.style.top = `${top}px`;
+      tooltip.style.left = `${left}px`;
+    }
+
+    function hideCharTooltip() {
+      document.getElementById('char-tooltip').classList.add('hidden');
+      document.querySelectorAll('.char-token.active').forEach(x => x.classList.remove('active'));
+    }
+
+    function openLookupOverlay() {
+      document.getElementById('lookup-modal').classList.remove('hidden');
+      document.getElementById('lookup-input').focus();
+    }
+
+    function closeLookupOverlay() {
+      document.getElementById('lookup-modal').classList.add('hidden');
+    }
+
+    function performQuickLookup() {
+      const ch = document.getElementById('lookup-input').value.trim().slice(0, 1);
+      const resEl = document.getElementById('lookup-result');
+      const yueIn = document.getElementById('modal-dict-yue');
+      const homoIn = document.getElementById('modal-dict-homo');
+      const pyIn = document.getElementById('modal-dict-py');
+
+      if (!ch) {
+        resEl.innerHTML = '請輸入漢字即時查詢廣東話粵拼與普通話拼音。';
+        yueIn.value = ''; homoIn.value = ''; pyIn.value = '';
+        return;
+      }
+      const info = getDictEntry(ch);
+      if (info) {
+        resEl.innerHTML = `
+          <div class="flex items-baseline gap-2 mb-1">
+            <span class="text-2xl font-serif font-bold text-gold-bright">${ch}</span>
+            <span class="text-[10px] text-paper/55">${info.note || '內置佛經字典'}</span>
+          </div>
+          <div><span class="text-gold/80">粵拼：</span>${info.jyut}</div>
+          <div><span class="text-gold/80">普拼：</span>${info.pinyin}</div>
+        `;
+        if (info.raw) {
+          yueIn.value = info.raw.yue || '';
+          homoIn.value = info.raw.homo || '';
+          pyIn.value = info.raw.py || '';
+        } else {
+          yueIn.value = (info.jyut || '').split(' ')[0];
+          homoIn.value = '';
+          pyIn.value = info.pinyin || '';
+        }
+      } else {
+        resEl.innerHTML = `
+          <div>暫未收錄「<span class="text-gold-bright font-bold">${ch}</span>」字，可在下方直接手動新增讀音！</div>
+          <a href="https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=${encodeURIComponent(ch)}" target="_blank" rel="noopener" class="inline-block mt-1.5 text-gold underline">前往粵語審音配詞字庫查詢 →</a>
+        `;
+        yueIn.value = ''; homoIn.value = ''; pyIn.value = '';
+      }
+    }
+
+    function saveCustomDictFromModal() {
+      const ch = document.getElementById('lookup-input').value.trim().slice(0, 1);
+      const yue = document.getElementById('modal-dict-yue').value.trim();
+      const homo = document.getElementById('modal-dict-homo').value.trim();
+      const py = document.getElementById('modal-dict-py').value.trim();
+      if (!ch || (!yue && !py)) {
+        showToast('請輸入漢字及至少一項讀音');
+        return;
+      }
+      state.customDict[ch] = { yue: yue || '-', homo, py: py || '-' };
+      saveState();
+      performQuickLookup();
+      renderCustomDictList();
+      showToast(`已儲存「${ch}」的自訂讀音`);
+    }
+
+    function saveCustomDictFromSettings() {
+      const ch = document.getElementById('set-dict-char').value.trim().slice(0, 1);
+      const yue = document.getElementById('set-dict-yue').value.trim();
+      const homo = document.getElementById('set-dict-homo').value.trim();
+      const py = document.getElementById('set-dict-py').value.trim();
+      if (!ch || (!yue && !py)) {
+        showToast('請輸入漢字及至少一項讀音');
+        return;
+      }
+      state.customDict[ch] = { yue: yue || '-', homo, py: py || '-' };
+      saveState();
+      document.getElementById('set-dict-char').value = '';
+      document.getElementById('set-dict-yue').value = '';
+      document.getElementById('set-dict-homo').value = '';
+      document.getElementById('set-dict-py').value = '';
+      renderCustomDictList();
+      showToast(`已儲存「${ch}」的自訂讀音`);
+    }
+
+    function deleteCustomDictEntry(ch) {
+      delete state.customDict[ch];
+      saveState();
+      renderCustomDictList();
+      showToast(`已刪除「${ch}」的自訂讀音`);
+    }
+
+    function renderCustomDictList() {
+      const listEl = document.getElementById('custom-dict-list');
+      const countEl = document.getElementById('custom-dict-count');
+      if (!listEl || !countEl) return;
+      const entries = Object.entries(state.customDict || {});
+      countEl.textContent = `已自訂 ${entries.length} 字`;
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="text-[11px] text-paper/45 text-center py-2">尚未新增任何自訂讀音</div>`;
+        return;
+      }
+      listEl.innerHTML = entries.map(([ch, d]) => `
+        <div class="flex items-center justify-between bg-wood-dark/70 border border-gold/20 rounded-xl px-3 py-2 text-xs">
+          <div>
+            <span class="font-serif font-bold text-gold-bright text-sm mr-2">${ch}</span>
+            <span class="text-paper/80">粵: ${d.yue}${d.homo ? ` (${d.homo})` : ''}</span>
+            <span class="text-paper/50 mx-1">|</span>
+            <span class="text-paper/80">普: ${d.py}</span>
+          </div>
+          <button onclick="deleteCustomDictEntry('${ch}')" class="text-paper/40 hover:text-red-300 text-xs px-1.5">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function downloadSutraTemplateJSON() {
+      const template = {
+        id: 'pumenpin',
+        title: '觀世音菩薩普門品',
+        chapters: [
+          {
+            title: '第一品（示例標題）',
+            content: '在此貼上完整經文內容...\n每一段可使用換行符號分隔。'
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pumenpin.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已下載 pumenpin.json 範本');
+    }
+
+    /* =====================================================================
+       7. PRAYER BEADS COUNTER (念珠計數器)
+       ===================================================================== */
+    function initBeadRingSVG() {
+      const group = document.getElementById('bead-ring-group');
+      const count = 27;
+      const radius = 118;
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        const angle = (i * 360) / count;
+        const rad = (angle * Math.PI) / 180;
+        const cx = 150 + radius * Math.cos(rad);
+        const cy = 150 + radius * Math.sin(rad);
+        const isGoldMarker = i === 0 || i === 9 || i === 18;
+        const r = isGoldMarker ? 9.5 : 8.5;
+        html += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="url(#${isGoldMarker ? 'goldBeadGrad' : 'woodBeadGrad'})" stroke="#23130E" stroke-width="1" />`;
+      }
+      group.innerHTML = html;
+    }
+
+    function renderBeadsView() {
+      const activeKey = state.beads.activeDeity;
+      const d = state.beads.deities[activeKey];
+
+      document.querySelectorAll('.deity-pill').forEach(btn => {
+        const active = btn.dataset.deity === activeKey;
+        btn.className = `deity-pill py-2 px-1 rounded-xl text-xs font-medium transition ${
+          active ? 'bg-gold text-wood-dark shadow' : 'text-paper/65 hover:text-paper'
+        }`;
+      });
+
+      document.getElementById('bead-deity-title').textContent = d.fullName;
+      document.getElementById('bead-current-count').textContent = d.current;
+      document.getElementById('bead-target-display').textContent = d.target;
+      document.getElementById('bead-rounds-count').textContent = d.rounds;
+      document.getElementById('bead-total-count').textContent = d.total;
+
+      document.querySelectorAll('.target-pill').forEach(btn => {
+        const val = btn.dataset.target;
+        const isMatch = val === String(d.target) || (val === 'custom' && ![21, 49, 108].includes(d.target));
+        btn.className = `target-pill px-4 py-1.5 rounded-full text-xs border transition ${
+          isMatch ? 'bg-gold/25 border-gold text-gold-bright font-semibold' : 'bg-wood-light/60 border-gold/20 text-paper/65'
+        }`;
+      });
+
+      document.getElementById('sound-icon').textContent = state.beads.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = `木魚音效: ${state.beads.soundEnabled ? '開' : '關'}`;
+      document.getElementById('haptic-icon').textContent = state.beads.hapticEnabled ? '📳' : '📴';
+      document.getElementById('haptic-label').textContent = `微震動: ${state.beads.hapticEnabled ? '開' : '關'}`;
+    }
+
+    function selectDeity(key) {
+      state.beads.activeDeity = key;
+      saveState();
+      renderBeadsView();
+    }
+
+    function playWoodenFishSound() {
+      if (!state.beads.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.065);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } catch (e) {}
+    }
+
+    function incrementBead() {
+      const d = state.beads.deities[state.beads.activeDeity];
+      d.current += 1;
+      d.total += 1;
+
+      beadRotationAngle += (360 / 27);
+      document.getElementById('bead-ring-group').style.transform = `rotate(${beadRotationAngle}deg)`;
+
+      const area = document.getElementById('bead-tap-area');
+      area.classList.remove('tap-pulse');
+      void area.offsetWidth;
+      area.classList.add('tap-pulse');
+
+      if (state.beads.hapticEnabled && navigator.vibrate) {
+        try { navigator.vibrate(25); } catch (e) {}
+      }
+      playWoodenFishSound();
+
+      if (d.current >= d.target) {
+        d.current = 0;
+        d.rounds += 1;
+        showToast(`圓滿完成 1 圈 (${d.target} 次)！`);
+      }
+
+      saveState();
+      renderBeadsView();
+    }
+
+    function setBeadTarget(num) {
+      const d = state.beads.deities[state.beads.activeDeity];
+      d.target = num;
+      if (d.current >= num) d.current = 0;
+      saveState();
+      renderBeadsView();
+    }
+
+    function openCustomTargetModal() {
+      const d = state.beads.deities[state.beads.activeDeity];
+      document.getElementById('custom-target-input').value = d.target;
+      document.getElementById('custom-target-modal').classList.remove('hidden');
+    }
+
+    function applyCustomTarget() {
+      const val = Math.max(1, parseInt(document.getElementById('custom-target-input').value, 10) || 108);
+      setBeadTarget(val);
+      document.getElementById('custom-target-modal').classList.add('hidden');
+    }
+
+    function toggleSound() {
+      state.beads.soundEnabled = !state.beads.soundEnabled;
+      saveState();
+      renderBeadsView();
+    }
+
+    function toggleHaptic() {
+      state.beads.hapticEnabled = !state.beads.hapticEnabled;
+      saveState();
+      renderBeadsView();
+    }
+
+    function openBeadResetModal() {
+      document.getElementById('bead-reset-modal').classList.remove('hidden');
+    }
+
+    function resetBeadCircle() {
+      state.beads.deities[state.beads.activeDeity].current = 0;
+      saveState();
+      renderBeadsView();
+      document.getElementById('bead-reset-modal').classList.add('hidden');
+      showToast('已重設今圈珠數');
+    }
+
+    function resetBeadDeityTotal() {
+      const d = state.beads.deities[state.beads.activeDeity];
+      d.current = 0;
+      d.rounds = 0;
+      d.total = 0;
+      saveState();
+      renderBeadsView();
+      document.getElementById('bead-reset-modal').classList.add('hidden');
+      showToast(`已重設「${d.name}」累計總數`);
+    }
+
+    /* =====================================================================
+       8. BACKUP EXPORT / IMPORT & RESET
+       ===================================================================== */
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `quiet-altar-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 備份檔');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.sutras) && parsed.beads) {
+            state = parsed;
+            saveState();
+            renderLibrary();
+            renderBeadsView();
+            showToast('成功還原備份資料！');
+          } else {
+            showToast('備份檔案格式不正確');
+          }
+        } catch (err) {
+          showToast('無法讀取備份檔案');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllAppData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderLibrary();
+      renderBeadsView();
+      showToast('已清除所有資料並恢復預設');
+    }
+
+    /* =====================================================================
+       9. BOOTSTRAP APP
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      initBeadRingSVG();
+      updateHomeSummary();
+      renderLibrary();
+      renderBeadsView();
+      renderCustomDictList();
+    });
+  </script>
+</body>
+</html>
