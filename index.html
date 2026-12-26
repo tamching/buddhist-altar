@@ -78,21 +78,36 @@
       -webkit-backdrop-filter: blur(18px);
     }
 
-    /* Vertical scripture text mode */
+   /* Vertical scripture text mode */
     .scripture-vertical {
       writing-mode: vertical-rl;
       -webkit-writing-mode: vertical-rl;
       text-orientation: upright;
       line-height: 2.1;
       letter-spacing: 0.08em;
+      overflow-x: auto;                 /* 允許左右滑動 */
+      overflow-y: hidden;               /* 直排唔需要上下滑 */
+      -webkit-overflow-scrolling: touch;/* 手機順暢慣性滑動 */
+      width: 100%;
+      height: calc(100vh - 200px);      /* 俾固定高度，先至會自動向右轉列並出現橫向捲動 */
+      box-sizing: border-box;
+      padding: 16px 12px;
+      touch-action: pan-x;              /* 明確告訴手機呢度係左右掃 */
     }
 
     .scripture-horizontal {
       writing-mode: horizontal-tb;
       line-height: 2.0;
       letter-spacing: 0.04em;
+      overflow-y: auto;                 /* 橫排允許上下滑動 */
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+      height: calc(100vh - 200px);
+      box-sizing: border-box;
+      padding: 16px 12px;
+      touch-action: pan-y;
     }
-
     /* Tactile bead ring rotation */
     #bead-ring-group {
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
