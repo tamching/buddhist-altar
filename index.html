@@ -1127,7 +1127,7 @@
     /* =====================================================================
        6. SUTRA READER & TAP-TO-LOOKUP (粵拼 / 普拼)
        ===================================================================== */
-    async function openReader(id) {
+   async function openReader(id) {
       activeReaderSutraId = id;
       activeReaderExternalChapters = null;
       state.lastActiveSutraId = id;
@@ -1135,21 +1135,44 @@
       document.getElementById('reader-view').classList.remove('hidden');
       renderReader();
 
-      // Try loading full external JSON chapters from sutras/{id}.json
+      // Load full external JSON chapters (supports splitting 地藏經 into 3 volumes)
       try {
-        const res = await fetch(`sutras/${encodeURIComponent(id)}.json`, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && Array.isArray(data.chapters) && data.chapters.length > 0) {
-            activeReaderExternalChapters = data.chapters;
-            const sutra = state.sutras.find(s => s.id === id);
-            if (sutra && sutra.totalChapters < data.chapters.length) {
-              sutra.totalChapters = data.chapters.length;
-              saveState();
+        let loadedChapters = [];
+
+        if (id === 'dizang') {
+          const parts = ['dizang_1.json', 'dizang_2.json', 'dizang_3.json'];
+          for (const file of parts) {
+            try {
+              const res = await fetch(`sutras/${file}`, { cache: 'no-store' });
+              if (res.ok) {
+                const data = await res.json();
+                if (data && Array.isArray(data.chapters) && data.chapters.length > 0) {
+                  loadedChapters.push(...data.chapters);
+                }
+              }
+            } catch (err) {
+              console.warn(`無法載入 ${file}`, err);
             }
-            renderReader();
-            showToast(`已載入《${sutra ? sutra.title : id}》完整經文`);
           }
+        } else {
+          const res = await fetch(`sutras/${encodeURIComponent(id)}.json`, { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.chapters) && data.chapters.length > 0) {
+              loadedChapters = data.chapters;
+            }
+          }
+        }
+
+        if (loadedChapters.length > 0) {
+          activeReaderExternalChapters = loadedChapters;
+          const sutra = state.sutras.find(s => s.id === id);
+          if (sutra && sutra.totalChapters < loadedChapters.length) {
+            sutra.totalChapters = loadedChapters.length;
+            saveState();
+          }
+          renderReader();
+          showToast(`已載入《${sutra ? sutra.title : id}》完整經文`);
         }
       } catch (e) {
         // Gracefully fall back to built-in sample text
