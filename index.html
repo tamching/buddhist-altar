@@ -1201,7 +1201,7 @@
       renderLibrary();
     }
 
-    function renderReader() {
+   function renderReader() {
       const sutra = state.sutras.find(s => s.id === activeReaderSutraId);
       if (!sutra) return;
       document.getElementById('reader-title').textContent = sutra.fullTitle || sutra.title;
@@ -1232,6 +1232,17 @@
         }).join('');
         return `<p class="${isVertical ? 'ml-4' : 'mb-4'}">${chars}</p>`;
       }).join('');
+
+      // 每次轉品或切換直/橫排，自動將捲動位置重設返去最開頭
+      setTimeout(() => {
+        contentEl.scrollTop = 0;
+        contentEl.scrollLeft = 0;
+        // 順便幫外層容器都重設返，確保唔會卡喺上一品嘅位置
+        if (contentEl.parentElement) {
+          contentEl.parentElement.scrollTop = 0;
+          contentEl.parentElement.scrollLeft = 0;
+        }
+      }, 50);
     }
 
     function adjustFontSize(delta) {
