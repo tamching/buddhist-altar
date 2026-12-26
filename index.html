@@ -1658,5 +1658,78 @@
       renderCustomDictList();
     });
   </script>
+
+<!-- 引入 Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // 換成你喺第一步複製嘅 firebaseConfig
+  const firebaseConfig = {
+    apiKey: "貼上你嘅 API Key",
+    authDomain: "你個專案.firebaseapp.com",
+    projectId: "你個專案ID",
+    storageBucket: "你個專案.appspot.com",
+    messagingSenderId: "...",
+    appId: "..."
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  // 俾主程式呼叫：登入 / 登出
+  window.firebaseLogin = () => signInWithPopup(auth, provider);
+  window.firebaseLogout = () => signOut(auth);
+
+  // 俾主程式呼叫：將現有 state 同步上雲端
+  window.syncToCloud = async (data) => {
+    const user = auth.currentUser;
+    if (!user) return;
+    try {
+      await setDoc(doc(db, "users", user.uid), {
+        state: data,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+    } catch (e) {
+      console.error("雲端同步失敗:", e);
+    }
+  };
+
+  // 監聽登入狀態：登入後自動由雲端拉取紀錄
+  onAuthStateChanged(auth, async (user) => {
+    const statusEl = document.getElementById('auth-status');
+    const loginBtn = document.getElementById('btn-google-login');
+    const logoutBtn = document.getElementById('btn-google-logout');
+
+    if (user) {
+      if (statusEl) statusEl.textContent = `已登入：${user.displayName || user.email}`;
+      if (loginBtn) loginBtn.classList.add('hidden');
+      if (logoutBtn) logoutBtn.classList.remove('hidden');
+
+      // 嘗試讀取雲端紀錄
+      const docRef = doc(db, "users", user.uid);
+      const snap = await getDoc(docRef);
+      if (snap.exists() && snap.data().state) {
+        // 合併雲端紀錄落本地 state 並重新渲染畫面
+        if (typeof state !== 'undefined') {
+          Object.assign(state, snap.data().state);
+          if (typeof saveState === 'function') saveState(true); // true 代表唔重複觸發同步
+          if (typeof renderAll === 'function') renderAll();
+        }
+      } else if (typeof state !== 'undefined') {
+        // 第一次登入：將手機現有單機紀錄上傳去雲端做備份
+        window.syncToCloud(state);
+      }
+    } else {
+      if (statusEl) statusEl.textContent = "目前為單機版（紀錄僅儲存於本機）";
+      if (loginBtn) loginBtn.classList.remove('hidden');
+      if (logoutBtn) logoutBtn.classList.add('hidden');
+    }
+  });
+</script>
+  
 </body>
 </html>
